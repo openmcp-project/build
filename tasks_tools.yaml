@@ -161,7 +161,7 @@ tasks:
     - localbin
     vars:
       # renovate: datasource=github-releases depName=cosign packageName=sigstore/cosign
-      COSIGN_VERSION: '{{ env "COSIGN_VERSION" | default ( .COSIGN_VERSION | default "v3.1.4" ) }}'
+      COSIGN_VERSION: '{{ env "COSIGN_VERSION" | default ( .COSIGN_VERSION | default "v3.1.5" ) }}'
     status:
     - 'test -x "{{.COSIGN}}"'
     - '"{{.COSIGN}}" version 2>&1 | grep -Eq ''^GitVersion: +{{.COSIGN_VERSION}}$'''
