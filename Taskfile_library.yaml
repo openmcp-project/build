@@ -74,6 +74,7 @@ vars:
   SYFT: '{{ .SYFT | default (print .LOCALBIN "/syft") }}'
   COSIGN: '{{ .COSIGN | default (print .LOCALBIN "/cosign") }}'
   ENVTEST: '{{ .ENVTEST | default (print .LOCALBIN "/setup-envtest") }}'
+  OCPCTL: '{{ .OCPCTL | default (print .LOCALBIN "/ocpctl") }}'
 
   # Signatures must carry this certificate identity and OIDC issuer.
   SIGNING_IDENTITY: '{{ env "SIGNING_IDENTITY" | default ( .SIGNING_IDENTITY | default "" ) }}'
@@ -92,6 +93,7 @@ vars:
   BLD_IMG_SEP: "IMAGE BUILD --- img ------------------------------------------------------------"
   BLD_HLM_SEP: "HELM CHART BUILD --- helm ------------------------------------------------------"
   BLD_OCM_SEP: "OCM COMPONENT BUILD --- ocm ----------------------------------------------------"
+  LOC_SEP:     "LOCAL DEVELOPMENT ### local / lcl / l ####################################################"
   RLS_SEP:     "RELEASE MANAGEMENT ### release / rls / r #######################################"
 
 tasks:
@@ -143,4 +145,3 @@ tasks:
     cmds:
     - cmd: 'echo "{{.VERSION}}"'
       silent: true
-
