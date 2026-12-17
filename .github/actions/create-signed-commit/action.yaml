@@ -1,0 +1,31 @@
+name: Create signed commit
+description: >-
+  Creates a GitHub-signed commit from the staged changes of the checked out branch (GraphQL createCommitOnBranch)
+  and resets the local checkout to it. Stage the changes with `git add` before calling this action.
+
+inputs:
+  token:
+    description: >-
+      Token that is allowed to push to the branch, usually the token of the opencontrolplane-ci GitHub App
+      with `contents: write`. The commit is authored by this identity.
+    required: true
+  branch:
+    description: Branch to commit to. The local HEAD must be the same commit as the remote branch.
+    required: true
+  headline:
+    description: Commit message headline.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Create signed commit
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.branch }}
+        COMMIT_HEADLINE: ${{ inputs.headline }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        # the script is shared with the reusable workflows of this repository
+        "$ACTION_PATH/../../scripts/create-signed-commit.sh"

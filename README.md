@@ -342,6 +342,47 @@ See [Verifying Published Artifacts](#verifying-published-artifacts) for the resu
 
 `publish.lib.yaml` remains for the transition. It needs `id-token: write` on the calling job as well, and signs as `https://github.com/openmcp-project/build/.github/workflows/publish.lib.yaml@<ref it is called with>`.
 
+### Create Signed Commit Action
+
+Commits that are created with `git commit` and `git push` in a workflow are unsigned and are rejected by the organization's signature rules. The composite action `.github/actions/create-signed-commit` creates a commit through the GitHub API instead, so that GitHub signs it. It can be used by any workflow of any repository, there is no need for the `hack/common` submodule:
+
+```yaml
+- name: Create GitHub App token
+  uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+  id: app-token
+  with:
+    app-id: 1312871 # OpenMCP CI GitHub App
+    private-key: ${{ secrets.OPENCONTROLPLANE_CI_PEM_FILE }}
+    permission-contents: write
+
+- name: Checkout code
+  uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+  with:
+    persist-credentials: false
+
+# ... change files ...
+
+- name: Stage changes
+  run: git add path/to/changed/file
+
+- name: Create signed commit
+  uses: openmcp-project/build/.github/actions/create-signed-commit@<full-commit-sha> # v1.0.0
+  with:
+    token: ${{ steps.app-token.outputs.token }}
+    branch: ${{ github.ref_name }}
+    headline: "chore: update generated files"
+```
+
+Notes:
+- The changes have to be staged (`git add`) before the action runs. If nothing is staged, the action does nothing.
+- The local `HEAD` has to be the current head of the remote branch, otherwise the action fails instead of overwriting newer commits. Afterwards the local checkout is reset to the new commit.
+- The commit is authored by the identity of the token, for `opencontrolplane-ci` this is `213051267+opencontrolplane-ci[bot]@users.noreply.github.com`. On branches that are managed by Renovate this author has to be listed in `gitIgnoredAuthors`, see [Renovate: Auto-generate after dependency updates](#renovate-auto-generate-after-dependency-updates).
+- The token needs `contents: write`. On protected branches or rulesets that restrict updating branches, the token has to belong to an app that is allowed to bypass them.
+- The runner needs `gh`, `jq` and GNU `base64`, which GitHub-hosted Ubuntu runners provide.
+- The script ends with `git fetch origin`. This works anonymously in public repositories, in private repositories the checkout must keep its credentials (do not set `persist-credentials: false`).
+
+If the repository uses this repository as the `hack/common` submodule, the action can be referenced locally with `uses: ./hack/common/.github/actions/create-signed-commit`.
+
 ### Renovate: Auto-generate after dependency updates
 
 When Renovate updates a dependency (e.g. Go module, tool version), files like CRD manifests or generated code may need to be regenerated. The `renovate-generate.lib.yaml` workflow handles this automatically: it triggers on pushes to `renovate/**` branches, runs `task generate`, and creates a GitHub-signed commit for any changed files. The commit is attributed to the `opencontrolplane-ci[bot]` GitHub App.
