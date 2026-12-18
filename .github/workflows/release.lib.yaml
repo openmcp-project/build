@@ -68,7 +68,7 @@ jobs:
         with:
           go-version-file: go.mod
           # Only trusted main pushes run this job; PR merge-ref caches are isolated.
-          # Main cache writers must also run trusted code. See docs/workflow-security.md.
+          # Main cache writers must also run trusted code; otherwise set go-cache: false.
           cache: ${{ inputs.go-cache }} # zizmor: ignore[cache-poisoning]
 
       - name: Install Task
