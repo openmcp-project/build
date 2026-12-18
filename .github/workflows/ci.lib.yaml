@@ -7,7 +7,7 @@ permissions: {}
 
 jobs:
   build:
-    name: Build, validate and test
+    name: build
     permissions:
       contents: read # Checkout the source and download tools with GITHUB_TOKEN.
     runs-on: ubuntu-26.04

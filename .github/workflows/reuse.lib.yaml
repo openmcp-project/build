@@ -7,7 +7,7 @@ permissions: {}
 
 jobs:
   test:
-    name: Check REUSE compliance
+    name: test
     permissions:
       contents: read # Checkout the source for the license check.
     runs-on: ubuntu-latest

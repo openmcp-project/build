@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   generate:
-    name: Regenerate and commit files
+    name: generate
     runs-on: ubuntu-26.04
     environment: ${{ inputs.github-environment }}
     steps:

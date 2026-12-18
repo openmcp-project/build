@@ -7,7 +7,7 @@ permissions: {}
 
 jobs:
   validate:
-    name: Check dependency licenses
+    name: validate
     permissions:
       contents: read # Checkout the source and download the Go toolchain.
     runs-on: ubuntu-latest

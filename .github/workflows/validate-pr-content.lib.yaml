@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   validate-pr-content:
-    name: Validate pull request content
+    name: validate-pr-content
     runs-on: ubuntu-latest
 
     steps:
