@@ -24,6 +24,9 @@ See [Versioned build releases](docs/versioned-releases.md) for the GitHub releas
 workflow and consumer references. Version tag pushes automatically create draft
 releases; the workflow does not create tags or publish releases automatically.
 
+See [Workflow security](docs/workflow-security.md) for token permissions, the
+main-only consumer release workflow, Go cache trust boundaries and local tests.
+
 ## General Setup
 
 To use this repository, first check it out via

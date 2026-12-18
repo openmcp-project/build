@@ -22,10 +22,11 @@ on:
       app_private_key:
         description: 'GitHub App private key for creating a GitHub App token.'
         required: false
+      OPENCONTROLPLANE_CI_PEM_FILE:
+        description: 'Legacy name for the GitHub App private key; prefer app_private_key.'
+        required: false
 
-permissions:
-  packages: write
-  id-token: write # keyless signing with the workflow identity
+permissions: {}
 
 env:
   OCI_URL: ghcr.io/openmcp-project
@@ -37,16 +38,20 @@ env:
 jobs:
   release_tag:
     name: Release version
+    permissions:
+      packages: write # Push images, charts and OCM components to GHCR.
+      id-token: write # Sign artifacts with the workflow identity.
     runs-on: ubuntu-26.04
     environment: ${{ inputs.github-environment }}
     steps:
       - name: Create GitHub App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: app-token
         with:
           # required
           app-id: ${{ inputs.app_id }}
           private-key: ${{ case( secrets.app_private_key != '', secrets.app_private_key, secrets.OPENCONTROLPLANE_CI_PEM_FILE ) }}
+          permission-contents: read # The app token is only used for checkout.
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -55,6 +60,7 @@ jobs:
           fetch-tags: true
           fetch-depth: 0
           submodules: recursive
+          persist-credentials: false
 
       - name: Install Task
         uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52 # v3.0.0
@@ -71,13 +77,13 @@ jobs:
             exit 1
           fi
           echo "New version: $VERSION"
-          echo "version=$VERSION" >> $GITHUB_ENV
+          echo "version=$VERSION" >> "$GITHUB_ENV"
 
       - name: Skip release if version is a dev version
         if: contains(env.version, '-dev')
         run: |
-          echo "Skipping development version release: ${{ env.version }}"
-          echo "SKIP=true" >> $GITHUB_ENV
+          echo "Skipping development version release: $version"
+          echo "SKIP=true" >> "$GITHUB_ENV"
           exit 0
 
       - name: Set up QEMU
@@ -89,7 +95,7 @@ jobs:
           docker context create builders
 
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -102,7 +108,7 @@ jobs:
           version: latest
 
       - name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
 

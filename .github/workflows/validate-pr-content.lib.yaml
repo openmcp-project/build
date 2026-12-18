@@ -3,8 +3,12 @@ name: Validate Pull Request Content
 on:
   workflow_call:
 
+# Validation only reads the local event payload.
+permissions: {}
+
 jobs:
   validate-pr-content:
+    name: Validate pull request content
     runs-on: ubuntu-latest
 
     steps:

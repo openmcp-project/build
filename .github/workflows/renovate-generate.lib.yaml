@@ -17,22 +17,27 @@ on:
       app_private_key:
         description: 'GitHub App private key for creating a GitHub App token.'
         required: false
+      OPENCONTROLPLANE_CI_PEM_FILE:
+        description: 'Legacy name for the GitHub App private key; prefer app_private_key.'
+        required: false
 
-
+# Checkout and signed commits use the separate, scoped app token.
 permissions:
-  contents: write
+  contents: read # Download tools with GITHUB_TOKEN.
 
 jobs:
   generate:
+    name: Regenerate and commit files
     runs-on: ubuntu-26.04
     environment: ${{ inputs.github-environment }}
     steps:
       - name: Create GitHub App token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: app-token
         with:
           app-id: ${{ inputs.app_id }}
           private-key: ${{ case( secrets.app_private_key != '', secrets.app_private_key, secrets.OPENCONTROLPLANE_CI_PEM_FILE ) }}
+          permission-contents: write # Create the signed commit of generated files.
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -43,7 +48,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
 

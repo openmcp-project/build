@@ -39,6 +39,9 @@ on:
         description: 'Personal access token with repo access for the homebrew tap repository.'
         required: false
 
+# The tap is updated with the explicit PAT, not GITHUB_TOKEN.
+permissions: {}
+
 jobs:
   homebrew-releaser:
     runs-on: ubuntu-26.04

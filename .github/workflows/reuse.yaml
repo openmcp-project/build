@@ -2,9 +2,11 @@ name: REUSE Compliance Check
 
 on: [push, pull_request]
 
-permissions:
-  contents: read
+permissions: {}
 
-jobs: 
+jobs:
   test:
-    uses: ./.github/workflows/reuse.lib.yaml
+    permissions:
+      contents: read # Allow the reusable workflow to check out the source.
+    # Keep the established local-call syntax for GitHub and actionlint compatibility.
+    uses: ./.github/workflows/reuse.lib.yaml # zizmor: ignore[self-repository]
