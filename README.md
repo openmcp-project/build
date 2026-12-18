@@ -296,6 +296,26 @@ of an existing exact release tag. See [Versioned build releases](docs/versioned-
 | `renovate-generate.lib.yaml` | Runs `task generate` on Renovate branches and commits the result |
 | `homebrew.lib.yaml` | Makes the binary available via a custom homebrew tap (CLI variant only) |
 
+### Release and Generate secrets
+
+`release.lib.yaml` and `renovate-generate.lib.yaml` require callers to explicitly
+forward `OPENCONTROLPLANE_CI_PEM_FILE`. The job's `release` environment supplies the
+value when the key exists there; it does not need to be copied to repository secrets.
+The caller must still pass the same name, even if the secret exists only in that
+environment:
+
+```yaml
+secrets:
+  OPENCONTROLPLANE_CI_PEM_FILE: ${{ secrets.OPENCONTROLPLANE_CI_PEM_FILE }}
+```
+
+This replaces the optional `app_private_key` interface and is a breaking change.
+Upgrade the workflow pin before adopting this mapping; `v1.0.0` does not declare
+this secret name. `required: true` checks that the caller passes the secret, not
+that it has a value; the App token action validates the actual key. See
+[GitHub's reusable workflow secret rules](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow).
+CI, REUSE and PR validation require no additional secrets.
+
 ### Publish Action
 
 The composite action `.github/actions/publish` builds, signs and publishes images, charts and the OCM component. It runs inside the job of the calling workflow, so the signatures carry the identity of that workflow instead of this repository's. It always produces fips builds.
@@ -387,7 +407,9 @@ If the repository uses this repository as the `hack/common` submodule, the actio
 
 When Renovate updates a dependency (e.g. Go module, tool version), files like CRD manifests or generated code may need to be regenerated. The `renovate-generate.lib.yaml` workflow handles this automatically: it triggers on pushes to `renovate/**` branches, runs `task generate`, and creates a GitHub-signed commit for any changed files. The commit is attributed to the `opencontrolplane-ci[bot]` GitHub App.
 
-To use it, add the following workflow to the downstream repository:
+To use it, add the following workflow to the downstream repository. This example
+targets the new required-secret contract; use the SHA of a release containing it,
+not `v1.0.0`:
 
 ```yaml
 # .github/workflows/renovate-generate.yaml
@@ -398,13 +420,15 @@ on:
     branches:
       - "renovate/**"
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   generate:
-    uses: openmcp-project/build/.github/workflows/renovate-generate.lib.yaml@<full-commit-sha> # v1.0.0
-    secrets: inherit
+    permissions:
+      contents: write # Required by the shared generation workflow.
+    uses: openmcp-project/build/.github/workflows/renovate-generate.lib.yaml@<full-commit-sha> # v2.0.0
+    secrets:
+      OPENCONTROLPLANE_CI_PEM_FILE: ${{ secrets.OPENCONTROLPLANE_CI_PEM_FILE }}
 ```
 
 The `opencontrolplane-ci` App must be installed on the repository with `contents: write`; it also needs `workflows: write` if generation can change files under `.github/workflows/`.
