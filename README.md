@@ -25,7 +25,7 @@ workflow and consumer references. Version tag pushes automatically create draft
 releases; the workflow does not create tags or publish releases automatically.
 
 See [Workflow security](docs/workflow-security.md) for token permissions, the
-main-only consumer release workflow, Go cache trust boundaries and local tests.
+main-only consumer release workflow, Go cache trust boundaries and local scans.
 
 ## General Setup
 

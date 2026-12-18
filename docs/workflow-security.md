@@ -103,16 +103,3 @@ GH_TOKEN="$(gh auth token)" zizmor --persona pedantic --strict-collection .githu
 
 Do not commit or print the token. `--no-ignores` can be used to inspect the narrow
 exceptions rather than hiding them.
-
-The workflow regression tests use PyYAML 6.0.3:
-
-```sh
-python3 -m venv /tmp/build-workflow-tests
-/tmp/build-workflow-tests/bin/pip install PyYAML==6.0.3
-/tmp/build-workflow-tests/bin/python -m unittest discover -s tests -p 'test_workflow_security.py' -v
-```
-
-They check permission scopes, checkout settings, the main-only release guard,
-shell handling of hostile version values, temporary Git authentication, tag
-pushes and release CLI arguments. Git and GitHub CLI operations are tested
-against local repositories or mocks. They do not publish a real release.
