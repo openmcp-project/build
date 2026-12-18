@@ -23,7 +23,7 @@ on:
         description: 'GitHub App private key for creating a GitHub App token.'
         required: false
       OPENCONTROLPLANE_CI_PEM_FILE:
-        description: 'Legacy name for the GitHub App private key; prefer app_private_key.'
+        description: 'GitHub App private key used when app_private_key is not provided.'
         required: false
 
 permissions: {}
